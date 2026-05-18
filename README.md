@@ -68,3 +68,34 @@ Eksempel på cron kl. 09:00:
 ```
 
 Hvis du vil, kan jeg udvide til e-mail eller Telegram i næste version.
+
+
+## E-mail levering (dybmose@hotmail.com)
+
+Ja — den kan sende til `dybmose@hotmail.com`.
+
+`scripts/send_latest_report.py` bruger e-mail som en valgfri kanal. Modtager er som standard sat til `dybmose@hotmail.com`, men kan overskrives med `EMAIL_TO`.
+
+Sæt disse miljøvariabler (eksempel):
+
+```bash
+export SMTP_HOST="smtp.office365.com"
+export SMTP_PORT="587"
+export SMTP_USER="din_afsender@outlook.com"
+export SMTP_PASSWORD="din_app_password_eller_smtp_password"
+export EMAIL_FROM="din_afsender@outlook.com"
+# Valgfri - standard er dybmose@hotmail.com
+export EMAIL_TO="dybmose@hotmail.com"
+```
+
+Kør levering manuelt:
+
+```bash
+python3 scripts/send_latest_report.py
+```
+
+Cron kl. 09:00 med e-mail:
+
+```cron
+0 9 * * * cd /workspace/possi && SMTP_HOST="smtp.office365.com" SMTP_PORT="587" SMTP_USER="din_afsender@outlook.com" SMTP_PASSWORD="..." EMAIL_FROM="din_afsender@outlook.com" /usr/bin/python3 scripts/send_latest_report.py >> /workspace/possi/data/delivery.log 2>&1
+```
