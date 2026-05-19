@@ -14,8 +14,7 @@ import os
 import smtplib
 from email.message import EmailMessage
 from pathlib import Path
-
-import requests
+from urllib import request
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_FILE = BASE_DIR / "data" / "last_run.json"
@@ -38,8 +37,16 @@ def send_to_slack(text: str) -> bool:
     if not webhook:
         return False
 
-    response = requests.post(webhook, json={"text": text}, timeout=15)
-    response.raise_for_status()
+    payload = json.dumps({"text": text}).encode("utf-8")
+    req = request.Request(
+        webhook,
+        data=payload,
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    with request.urlopen(req, timeout=15) as response:
+        if response.status >= 400:
+            raise RuntimeError(f"Slack webhook failed with status: {response.status}")
     return True
 
 
